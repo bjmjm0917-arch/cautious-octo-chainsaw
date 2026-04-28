@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4272b8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="측량계산기">
+    <link rel="manifest" href="manifest.json">
+    <title>데오도라이트 다중 계산기</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary-blue: #4272b8;
+            --primary-blue-dark: #2a528f;
+            --header-bg: #4b84cd;
+            --table-border: #d1d5db;
+            --row-even: #ffffff;
+            --row-odd: #f8fafc;
+            --row-hover: #f1f5f9;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background-color: #f0f2f5;
+            color: var(--text-main);
+            padding: 16px;
+            font-size: 13px;
+        }
+
+        .header-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .title-group h1 {
+            font-size: 20px;
+            color: var(--primary-blue-dark);
+            margin-bottom: 4px;
+        }
+
+        .title-group p {
+            color: var(--text-light);
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-add { background-color: var(--primary-blue); color: white; }
+        .btn-add:hover { background-color: var(--primary-blue-dark); }
+
+        .btn-export { background-color: #10b981; color: white; }
+        .btn-export:hover { background-color: #059669; }
+
+        .btn-clear { background-color: white; color: var(--text-main); border: 1px solid #cbd5e1; }
+        .btn-clear:hover { background-color: #f1f5f9; }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--table-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--header-bg);
+            color: white;
+            font-weight: 600;
+            padding: 8px 4px;
+            border: 1px solid rgba(255,255,255,0.2);
+            white-space: nowrap;
+        }
+
+        .th-group {
+            background-color: var(--primary-blue-dark);
+        }
+
+        td {
+            padding: 0;
+            border: 1px solid var(--table-border);
+            vertical-align: middle;
+            height: 40px;
+        }
+
+        tr:nth-child(even) { background-color: var(--row-odd); }
+        tr:nth-child(odd) { background-color: var(--row-even); }
+        tr:hover { background-color: var(--row-hover); }
+
+        .cell-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text-main);
+            outline: none;
+            padding: 4px;
+        }
+
+        .cell-input:focus {
+            background-color: #e0f2fe;
+            box-shadow: inset 0 0 0 2px var(--primary-blue);
+        }
+
+        .dms-col {
+            width: 45px;
+        }
+
+        .num-col { width: 40px; font-weight: 600; color: var(--text-light); }
+        .dist-col { width: 70px; }
+
+        th.res-col { width: 80px; font-weight: 600; background-color: #334155; }
+        td.res-col { width: 80px; font-weight: 600; background-color: rgba(241, 245, 249, 0.5); }
+
+        .memo-col { width: 120px; }
+        .del-col { width: 40px; }
+
+        .text-success { color: var(--success); }
+        .text-warning { color: #d97706; }
+        .text-blue { color: var(--primary-blue); }
+
+        .btn-del {
+            color: var(--text-light);
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            transition: color 0.2s;
+        }
+
+        .btn-del:hover { color: var(--danger); }
+
+        ::placeholder {
+            color: #cbd5e1;
+            font-weight: 400;
+        }
+
+        @media (max-width: 768px) {
+            td { height: 44px; }
+            .cell-input { font-size: 14px; }
+            .header-panel { flex-direction: column; align-items: stretch; }
+            .controls { justify-content: space-between; }
+            .btn { justify-content: center; flex: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-panel">
+        <div class="title-group">
+            <h1>현장 측량 데이터 시트</h1>
+            <p>다중 측정 데이터를 표 형태로 입력하고 한 번에 계산 및 추출합니다.</p>
+        </div>
+        <div class="controls">
+            <button class="btn btn-add" onclick="addRow()">+ 행 추가</button>
+            <button class="btn btn-export" onclick="exportCSV()">⬇️ CSV 내보내기</button>
+            <button class="btn btn-clear" onclick="clearAll()">초기화</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th rowspan="2" class="num-col">No</th>
+                    <th rowspan="2" class="dist-col">L<br>(m)</th>
+                    <th colspan="3" class="th-group">V1 하부 수직각</th>
+                    <th colspan="3" class="th-group">V2 상부 수직각</th>
+                    <th colspan="3" class="th-group">H 수평 차이각</th>
+                    <th rowspan="2" class="res-col">건물높이<br>(m)</th>
+                    <th rowspan="2" class="res-col">기울기<br>(1/경사)</th>
+                    <th rowspan="2" class="res-col">변위값<br>(mm)</th>
+                    <th rowspan="2" class="memo-col">비고</th>
+                    <th rowspan="2" class="del-col">삭제</th>
+                </tr>
+                <tr>
+                    <th class="dms-col">도</th><th class="dms-col">분</th><th class="dms-col">초</th>
+                    <th class="dms-col">도</th><th class="dms-col">분</th><th class="dms-col">초</th>
+                    <th class="dms-col">도</th><th class="dms-col">분</th><th class="dms-col">초</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        let rowCount = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('surveyData');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (data.length > 0) {
+                        data.forEach(rowData => addRow(rowData));
+                        return;
+                    }
+                } catch(e) {}
+            }
+            for (let i = 0; i < 5; i++) addRow();
+        });
+
+        function saveData() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            const data = [];
+            const types = ['L', 'v1-d', 'v1-m', 'v1-s', 'v2-d', 'v2-m', 'v2-s', 'h-d', 'h-m', 'h-s'];
+            rows.forEach(row => {
+                const rowData = {};
+                types.forEach(t => {
+                    const input = row.querySelector(`input[data-type="${t}"]`);
+                    rowData[t] = input ? input.value : '';
+                });
+                const memo = row.querySelector('.memo-input');
+                rowData.memo = memo ? memo.value : '';
+                data.push(rowData);
+            });
+            localStorage.setItem('surveyData', JSON.stringify(data));
+        }
+
+        function addRow(savedData = null) {
+            rowCount++;
+            const tbody = document.getElementById('tableBody');
+            const tr = document.createElement('tr');
+            tr.id = `row-${rowCount}`;
+
+            tr.innerHTML = `
+                <td class="num-col row-number">${rowCount}</td>
+                <td><input type="number" class="cell-input calc-trigger" data-type="L" placeholder="거리"></td>
+
+                <td><input type="number" class="cell-input calc-trigger" data-type="v1-d" placeholder="도"></td>
+                <td><input type="number" class="cell-input calc-trigger" data-type="v1-m" placeholder="분"></td>
+                <td><input type="number" class="cell-input calc-trigger" data-type="v1-s" placeholder="초"></td>
+
+                <td><input type="number" class="cell-input calc-trigger" data-type="v2-d" placeholder="도"></td>
+                <td><input type="number" class="cell-input calc-trigger" data-type="v2-m" placeholder="분"></td>
+                <td><input type="number" class="cell-input calc-trigger" data-type="v2-s" placeholder="초"></td>
+
+                <td><input type="number" class="cell-input calc-trigger" data-type="h-d" placeholder="도"></td>
+                <td><input type="number" class="cell-input calc-trigger" data-type="h-m" placeholder="분"></td>
+                <td><input type="number" class="cell-input calc-trigger" data-type="h-s" placeholder="초"></td>
+
+                <td class="res-col text-blue" id="res-height-${rowCount}">-</td>
+                <td class="res-col text-success" id="res-ratio-${rowCount}">-</td>
+                <td class="res-col text-warning" id="res-disp-${rowCount}">-</td>
+
+                <td><input type="text" class="cell-input memo-input" placeholder="메모"></td>
+                <td><button class="btn-del" onclick="deleteRow(${rowCount})">✕</button></td>
+            `;
+
+            tbody.appendChild(tr);
+            updateRowNumbers();
+
+            if (savedData) {
+                const types = ['L', 'v1-d', 'v1-m', 'v1-s', 'v2-d', 'v2-m', 'v2-s', 'h-d', 'h-m', 'h-s'];
+                types.forEach(t => {
+                    const input = tr.querySelector(`input[data-type="${t}"]`);
+                    if (input) input.value = savedData[t] || '';
+                });
+                const memoInput = tr.querySelector('.memo-input');
+                if (memoInput) memoInput.value = savedData.memo || '';
+                calculateRow(tr.id);
+            }
+
+            const inputs = tr.querySelectorAll('.calc-trigger');
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    calculateRow(tr.id);
+                    saveData();
+                });
+            });
+
+            tr.querySelector('.memo-input').addEventListener('input', saveData);
+
+            if (!savedData) saveData();
+        }
+
+        function deleteRow(id) {
+            const row = document.getElementById(`row-${id}`);
+            if (row) {
+                row.remove();
+                updateRowNumbers();
+                saveData();
+            }
+        }
+
+        function updateRowNumbers() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach((row, index) => {
+                row.querySelector('.row-number').textContent = index + 1;
+            });
+        }
+
+        function clearAll() {
+            if(confirm('입력된 모든 데이터가 삭제됩니다. 계속하시겠습니까?')) {
+                document.getElementById('tableBody').innerHTML = '';
+                rowCount = 0;
+                localStorage.removeItem('surveyData');
+                for (let i = 0; i < 5; i++) addRow();
+            }
+        }
+
+        function getVal(row, dataType) {
+            const input = row.querySelector(`input[data-type="${dataType}"]`);
+            return parseFloat(input.value) || 0;
+        }
+
+        function hasVal(row, dataType) {
+            const input = row.querySelector(`input[data-type="${dataType}"]`);
+            return input.value.trim() !== '';
+        }
+
+        function toRad(degrees) {
+            return degrees * (Math.PI / 180);
+        }
+
+        function calculateRow(rowId) {
+            const row = document.getElementById(rowId);
+            const rowNum = rowId.split('-')[1];
+
+            const L = getVal(row, 'L');
+
+            if (!hasVal(row, 'L')) {
+                resetResults(rowNum);
+                return;
+            }
+
+            const v1 = getVal(row, 'v1-d') + (getVal(row, 'v1-m') / 60) + (getVal(row, 'v1-s') / 3600);
+            const v2 = getVal(row, 'v2-d') + (getVal(row, 'v2-m') / 60) + (getVal(row, 'v2-s') / 3600);
+            const h = getVal(row, 'h-d') + (getVal(row, 'h-m') / 60) + (getVal(row, 'h-s') / 3600);
+
+            let heightStr = '-';
+            let heightVal = 0;
+            if (v1 !== 0 || v2 !== 0) {
+                heightVal = Math.abs(L * (Math.tan(toRad(90 - v2)) - Math.tan(toRad(90 - v1))));
+                heightStr = heightVal.toFixed(3);
+            }
+
+            let dispStr = '-';
+            let dispMeters = 0;
+            if (hasVal(row, 'h-d') || hasVal(row, 'h-m') || hasVal(row, 'h-s')) {
+                dispMeters = Math.abs(L * Math.tan(toRad(h)));
+                dispStr = (dispMeters * 1000).toFixed(1);
+            }
+
+            let ratioStr = '-';
+            if (heightVal > 0 && dispMeters > 0) {
+                const ratio = heightVal / dispMeters;
+                ratioStr = Math.round(ratio).toLocaleString();
+            }
+
+            document.getElementById(`res-height-${rowNum}`).textContent = heightStr;
+            document.getElementById(`res-disp-${rowNum}`).textContent = dispStr;
+            document.getElementById(`res-ratio-${rowNum}`).textContent = ratioStr;
+        }
+
+        function resetResults(rowNum) {
+            document.getElementById(`res-height-${rowNum}`).textContent = '-';
+            document.getElementById(`res-disp-${rowNum}`).textContent = '-';
+            document.getElementById(`res-ratio-${rowNum}`).textContent = '-';
+        }
+
+        function exportCSV() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let csvContent = '﻿';
+
+            csvContent += 'No,L(m),V1_도,V1_분,V1_초,V2_도,V2_분,V2_초,H_도,H_분,H_초,건물높이(m),기울기(1/경사),변위값(mm),비고\n';
+
+            rows.forEach((row) => {
+                const cols = [];
+
+                cols.push(row.querySelector('.row-number').textContent);
+                cols.push(row.querySelector('input[data-type="L"]').value);
+
+                cols.push(row.querySelector('input[data-type="v1-d"]').value);
+                cols.push(row.querySelector('input[data-type="v1-m"]').value);
+                cols.push(row.querySelector('input[data-type="v1-s"]').value);
+
+                cols.push(row.querySelector('input[data-type="v2-d"]').value);
+                cols.push(row.querySelector('input[data-type="v2-m"]').value);
+                cols.push(row.querySelector('input[data-type="v2-s"]').value);
+
+                cols.push(row.querySelector('input[data-type="h-d"]').value);
+                cols.push(row.querySelector('input[data-type="h-m"]').value);
+                cols.push(row.querySelector('input[data-type="h-s"]').value);
+
+                const rowNum = row.id.split('-')[1];
+                cols.push(`"${document.getElementById(`res-height-${rowNum}`).textContent}"`);
+                cols.push(`"${document.getElementById(`res-ratio-${rowNum}`).textContent}"`);
+                cols.push(`"${document.getElementById(`res-disp-${rowNum}`).textContent}"`);
+
+                const memo = row.querySelector('.memo-input').value.replace(/"/g, '""');
+                cols.push(`"${memo}"`);
+
+                csvContent += cols.join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            const date = new Date();
+            const dateStr = `${date.getFullYear()}${(date.getMonth()+1).toString().padStart(2,'0')}${date.getDate().toString().padStart(2,'0')}`;
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', `측량데이터_${dateStr}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
